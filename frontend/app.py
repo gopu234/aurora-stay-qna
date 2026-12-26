@@ -79,7 +79,7 @@ st.write("Ask a question about Aurora Stays policies.")
 
 response_type = st.radio(
     "Response mode",
-    ["Answer only", "Answer + Relevant Chunks"],
+    ["Answer + Relevant Chunks", "Answer only"],   # Sources are shown by default
     horizontal=True
 )
 
