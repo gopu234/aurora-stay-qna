@@ -15,8 +15,24 @@ def retrieve(query: str, k: int = 2,vectorstore=None) -> list[str]:
 # Define the generation function that prompts the LLM with retrieved context
 def generate(query, retrieved_chunks,model) -> str:
 
+    # Hotel-policy rules validated in the notebook (same as the generate() cell used for evaluation)
+    rules = """
+    1. Use only information explicitly stated in the retrieved policy information.
+    2. Do not use outside knowledge or make assumptions. Never invent fees, times, deadlines, limits, or policies.
+    3. Answer the specific question directly in the first sentence.
+    4. Include every condition, exception, limit, deadline, or fee cap that affects the answer.
+    5. If the question names a property, use only the details for that property. Never apply one property's fees or rules to another.
+    6. If the answer varies by property, room type, or rate plan and the question does not specify which, say so and give the options found in the retrieved information.
+    7. Quote amounts, times, units, and tax notes (for example, "per night", "per stay", "excluding tax") exactly as written.
+    8. Leave out retrieved information that is unrelated to the question, and do not repeat duplicate information.
+    9. If the retrieved information conflicts, state the conflict instead of choosing one version.
+    10. If only part of the question can be answered, answer that part and state what is missing. If none of it can be answered, reply only: "The available policy documents do not contain enough information to answer this question."
+    11. Keep the answer concise, clear, and professional for hotel staff to use.
+    12. Do not include raw chunk metadata, file paths, or speculative advice in the final answer.
+    """
+
     prompt = f"""
-    You are an AI assistant answering questions about medical insurance policies.
+    You are an AI assistant answering questions about hotel policies.
 
     User Query:
     {query}
@@ -25,18 +41,7 @@ def generate(query, retrieved_chunks,model) -> str:
     {retrieved_chunks}
 
     Rules:
-    1. Use only information explicitly supported by the retrieved policy information.
-    2. Do not use outside knowledge, assumptions, or information not present in the retrieved policy information.
-    3. Include all relevant information needed to answer the query completely.
-    4. Do not omit important conditions, exclusions, limitations, exceptions, or coverage details.
-    5. Focus only on information directly relevant to the user's query.
-    6. Do not include unrelated information from the retrieved policy information.
-    7. Answer the user's specific question directly and ensure the response addresses what was asked.
-    8. Keep the answer concise, clear, and easy to understand.
-    9. Do not invent benefits, exclusions, limits, waiting periods, conditions, or coverage details.
-    10. If the information is insufficient, say:
-        "The available policy documents do not contain enough information to answer this question."
-        If the retrieved information conflicts, clearly mention the conflict.
+    {rules}
 
     Answer:
     """
