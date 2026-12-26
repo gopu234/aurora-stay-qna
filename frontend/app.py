@@ -46,6 +46,15 @@ with st.sidebar:
         help="Higher values make the output more creative; lower values make it more focused."
     )
 
+    top_p = st.slider(
+        "Top-p",
+        min_value=0.1,
+        max_value=1.0,
+        value=0.95,   # Matches TOP_P=0.95 used in the evaluation
+        step=0.05,
+        help="Nucleus sampling threshold matching the evaluated configuration."
+    )
+
     max_tokens = st.slider(
         "Max tokens",
         min_value=64,
@@ -102,11 +111,12 @@ if st.button("Submit", type="primary"):
         else:
             endpoint = "/v1/answer_with_relevant_chunks"
 
-        # Build request payload with parameters
+        # Build request payload with parameters (including top_p)
         payload = {
             "query": query,
             "k": k,
             "temperature": temperature,
+            "top_p": top_p,
             "max_tokens": max_tokens
         }
 
@@ -121,22 +131,25 @@ if st.button("Submit", type="primary"):
 
                 result = response.json()
 
+                # Escape '$' so Streamlit Markdown does not treat '$...$' prices as LaTeX math
+                safe_answer = result["answer"].replace("$", "\\$")
+
                 # -- Answer only --------------------------------
                 if response_type == "Answer only":
 
                     st.subheader("Answer")
-                    st.write(result["answer"])
+                    st.write(safe_answer)
 
                 # -- Answer + Relevant Chunks -------------------
                 else:
 
                     st.subheader("Answer")
-                    st.write(result["answer"])
+                    st.write(safe_answer)
 
                     st.subheader("Relevant Chunks")
                     for i, chunk in enumerate(result["relevant_chunks"], start=1):
                         with st.expander(f"Chunk {i}"):
-                            st.write(chunk)
+                            st.text(chunk)
 
             else:
                 st.error(
