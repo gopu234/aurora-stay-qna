@@ -12,7 +12,7 @@ from rag_utils import retrieve, rag
 # Configuration
 # ---------------------------------------------------------
 
-EMBED_MODEL = "HarishMaths/Hotel-Policy-Embedding"
+EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 VECTORSTORE_PATH = "faiss_index"
 
 
